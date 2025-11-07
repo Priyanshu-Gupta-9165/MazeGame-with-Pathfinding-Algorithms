@@ -111,8 +111,9 @@ Enhances Dijkstra’s by using a heuristic (Manhattan distance) to guide the sea
 - 🎵 Improve GUI design and add sound effects
 
 
+
 ## 🙌 Credits
 
-Developed by Priyanshu Gupta.
+Developed by **Priyanshu Gupta**.
 
 Inspired by classic maze games and educational algorithm visualizations.

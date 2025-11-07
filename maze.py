@@ -1,3 +1,6 @@
+"""
+Author: Priyanshu Gupta
+"""
 import tkinter as tk
 import random
 from collections import deque
@@ -62,26 +65,67 @@ class MazeGame:
             height=self.height * self.cell_size,
             bg="black",
         )
-        # Create and pack buttons for different pathfinding algorithms
         self.canvas.pack()
-        self.dfs_button = tk.Button(self.root, text="DFS", command=self.dfs_bot)
+        # Buttons for pathfinding algorithms
+        self.dfs_button = tk.Button(self.root, text="DFS", command=lambda: self.solve_with_time(self.dfs_bot))
         self.dfs_button.pack(side=tk.LEFT, padx=5, pady=5)
-        self.bfs_button = tk.Button(self.root, text="BFS", command=self.bfs_bot)
+        self.bfs_button = tk.Button(self.root, text="BFS", command=lambda: self.solve_with_time(self.bfs_bot))
         self.bfs_button.pack(side=tk.LEFT, padx=5, pady=5)
         self.dijkstra_button = tk.Button(
-            self.root, text="Dijkstra", command=self.dijkstra_bot
+            self.root, text="Dijkstra", command=lambda: self.solve_with_time(self.dijkstra_bot)
         )
         self.dijkstra_button.pack(side=tk.LEFT, padx=5, pady=5)
         self.a_star_button = tk.Button(
-            self.root, text="A* Algorithm", command=self.a_star_bot
+            self.root, text="A* Algorithm", command=lambda: self.solve_with_time(self.a_star_bot)
         )
         self.a_star_button.pack(side=tk.LEFT, padx=5, pady=5)
+        # Button to generate a new random maze
+        self.generate_button = tk.Button(self.root, text="Generate Maze", command=self.generate_new_maze)
+        self.generate_button.pack(side=tk.LEFT, padx=5, pady=5)
+        # Label to show solve time
+        self.time_label = tk.Label(self.root, text="")
+        self.time_label.pack(side=tk.LEFT, padx=10)
         # Draw the maze and player on the canvas
-        self.draw_maze()  # Draw the maze on the canvas
-        self.draw_player()  # Draw the player on the canvas
+        self.draw_maze()
+        self.draw_player()
         # Bind key press events to move the player
         self.root.bind("<KeyPress>", self.move_player)
-        self.root.mainloop()  # Start the Tkinter event loop
+        self.root.mainloop()
+
+    def generate_new_maze(self):
+        self.maze = self.create_maze()
+        self.player_pos = [0, 1]
+        self.clear_search_paths()
+        self.draw_maze()
+        self.draw_player()
+        self.time_label.config(text="")
+
+    def solve_with_time(self, solve_func):
+        import time
+        self.time_label.config(text="Solving...")
+        self.root.update()
+        start_time = time.time()
+        solve_func()
+        # The actual solving is animated, so we need to update the label at the end of the animation.
+        # We'll use a callback at the end of each algorithm to set the time.
+        self._solve_start_time = start_time
+        self._solve_func = solve_func
+        self._check_solve_done()
+
+    def _check_solve_done(self):
+        # Check if the animation is still running by looking for scheduled after calls
+        # If not, update the label with the elapsed time in milliseconds
+        import time
+        if hasattr(self, '_last_after_id'):
+            self.root.after_cancel(self._last_after_id)
+        self._last_after_id = self.root.after(100, self._check_solve_done)
+        if hasattr(self, '_solve_start_time'):
+            elapsed = (time.time() - self._solve_start_time) * 1000  # ms
+            if elapsed > 1000:
+                self.time_label.config(text=f"Solve Time: {elapsed:.0f} ms")
+                del self._solve_start_time
+                if hasattr(self, '_last_after_id'):
+                    self.root.after_cancel(self._last_after_id)
 
     def create_maze(self):
         """
